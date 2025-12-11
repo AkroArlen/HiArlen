@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HiArlen | Цели 2026</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --bg: #121212;
+            --accent: #00C853;
+            --text: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 100;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .progress-container {
+            margin-top: 0.5rem;
+            height: 8px;
+            background: var(--card-bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+            color: #aaa;
+        }
+
+        section {
+            margin: 2.5rem 0;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        /* Регулярные привычки */
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .habit-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+
+        .habit-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .habit-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .habit-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Таймлайн */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            margin: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -2.1rem;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            top: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .timeline-marker:hover {
+            transform: scale(1.3);
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .timeline-content {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .timeline-content.open {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.4rem 0;
+            font-size: 0.95rem;
+        }
+
+        .task-item input[type="checkbox"] {
+            margin-top: 0.2rem;
+            accent-color: var(--accent);
+        }
+
+        /* Дневник */
+        .diary-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: black;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #00e676;
+            transform: translateY(-1px);
+        }
+
+        button.danger {
+            background: #d32f2f;
+            color: white;
+        }
+
+        button.danger:hover {
+            background: #f44336;
+        }
+
+        .diary-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .diary-entry {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .diary-date {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+
+        .diary-text {
+            margin-bottom: 0.75rem;
+            white-space: pre-wrap;
+        }
+
+        .diary-files {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #2a2a2a;
+            padding: 0.4rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .file-item img {
+            max-height: 60px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .file-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Финансовый план */
+        .finance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .finance-table th,
+        .finance-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .finance-table th {
+            background: var(--card-bg);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .finance-table tbody tr:hover {
+            background: #1a1a1a;
+        }
+
+        .progress-cell {
+            width: 120px;
+        }
+
+        .progress-wrapper {
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border);
+        }
+
+        .modal h3 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.6rem;
+            background: #2a2a2a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Drag & drop */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 0.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(0, 200, 83, 0.1);
+        }
+
+        /* Футер */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        /* Адаптивность */
+        @media (min-width: 640px) {
+            body { padding: 1.5rem; }
+            h1 { font-size: 2.2rem; }
+            .habits-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .timeline { padding-left: 3rem; }
+            .timeline::before { left: 2rem; }
+            .timeline-marker { left: -1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>HiArlen — 2026: Год фокуса</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="globalProgress"></div>
+            </div>
+            <div class="progress-text" id="progressText">0% выполнено</div>
+        </header>
+
+        <!-- Hero текст -->
+        <section id="hero">
+            <p style="text-align:center; margin:1.5rem 0; font-size:1rem; color:#aaa;">
+                HiArlen — твой личный штаб на 2026 год.
+            </p>
+        </section>
+
+        <!-- Регулярные привычки -->
+        <section id="habits">
+            <h2>Регулярные привычки</h2>
+            <div class="habits-grid">
+                <div class="habit-card">
+                    <div class="habit-icon">🏋️♂️</div>
+                    <div class="habit-title">Спорт: зал 3×/нед + домашка. Диета −300 ккал.</div>
+                </div>
+                <div class="habit-card">
+                    <div class="habit-icon">🇬🇧</div>
+                    <div class="habit-title">Английский: Duolingo + 1 урок/нед.</div>
+                </div>
+                <div class="habit-card">
+                    <div class="habit-icon">🇹🇷</div>
+                    <div class="habit-title">Турецкий: от работы, 2 раза/нед.</div>
+                </div>
+                <div class="habit-card">
+                    <div class="habit-icon">💰</div>
+                    <div class="habit-title">Финансы: 5k/мес в депозит.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Таймлайн -->
+        <section id="timeline-section">
+            <h2>Таймлайн по кварталам</h2>
+            <div class="timeline" id="timeline"></div>
+        </section>
+
+        <!-- Дневник прогресса -->
+        <section id="diary">
+            <div class="diary-controls">
+                <button id="addEntryBtn">+ Новая запись</button>
+                <button id="clearDiaryBtn" class="danger">Очистить дневник</button>
+                <button id="exportPdfBtn">Экспорт в PDF</button>
+            </div>
+            <div class="diary-entries" id="diaryEntries"></div>
+        </section>
+
+        <!-- Финансовый план -->
+        <section id="finance">
+            <h2>Финансовый план</h2>
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th>Статья</th>
+                        <th>Сумма</th>
+                        <th>Когда</th>
+                        <th class="progress-cell">Прогресс</th>
+                    </tr>
+                </thead>
+                <tbody id="financeTableBody"></tbody>
+            </table>
+        </section>
+
+        <footer>
+            Здоровье и права — приоритет. Остальное с ростом дохода.
+        </footer>
+    </div>
+
+    <!-- Модальное окно редактирования -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Редактировать цель</h3>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" id="editName">
+            </div>
+            <div class="form-group">
+                <label>Дедлайн</label>
+                <input type="text" id="editDeadline" placeholder="например: Янв–мар">
+            </div>
+            <div class="form-group">
+                <label>Стоимость</label>
+                <input type="text" id="editCost" placeholder="например: 30k">
+            </div>
+            <div class="modal-buttons">
+                <button id="saveEditBtn">Сохранить</button>
+                <button id="deleteEditBtn" class="danger">Удалить</button>
+                <button id="cancelEditBtn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно дневника -->
+    <div class="modal" id="diaryModal">
+        <div class="modal-content">
+            <h3>Новая запись в дневнике</h3>
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="text" id="diaryDate" readonly>
+            </div>
+            <div class="form-group">
+                <label>Текст (до 500 символов)</label>
+                <textarea id="diaryText" maxlength="500" placeholder="Что сделано сегодня?"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Файлы (перетащите или кликните)</label>
+                <div class="drop-zone" id="dropZone">
+                    Перетащите файлы сюда или кликните для выбора
+                </div>
+                <input type="file" id="fileInput" multiple style="display:none;" accept=".txt,.xlsx,.xls,.pptx,.jpg,.jpeg,.png,.gif,.webp">
+            </div>
+            <div id="fileList"></div>
+            <div class="modal-buttons">
+                <button id="saveDiaryBtn">Сохранить</button>
+                <button id="cancelDiaryBtn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === ДАННЫЕ ===
+        const defaultTimeline = [
+            { quarter: "Q4 2025 (декабрь)", tasks: [
+                { name: "Рефинансирование: справки → заявка", deadline: "", cost: "", checked: false },
+                { name: "Вождение: документы + 15k", deadline: "", cost: "", checked: false },
+                { name: "Зубы: консультация", deadline: "", cost: "", checked: false }
+            ]},
+            { quarter: "Q1 (январь–март)", tasks: [
+                { name: "Рефинансирование: подписать", deadline: "", cost: "", checked: false },
+                { name: "Вождение: теория + уроки", deadline: "", cost: "", checked: false },
+                { name: "Медстраховка: 3000 сом", deadline: "", cost: "", checked: false },
+                { name: "Зубы этап 1: рассрочка", deadline: "", cost: "", checked: false },
+                { name: "Турецкий: старт", deadline: "", cost: "", checked: false },
+                { name: "Медчекап + зал", deadline: "", cost: "", checked: false }
+            ]},
+            { quarter: "Q2 (апрель–июнь)", tasks: [
+                { name: "Комплаенс контроль", deadline: "", cost: "", checked: false },
+                { name: "Бухучёт уровень 1", deadline: "", cost: "", checked: false },
+                { name: "Риск-менеджмент", deadline: "", cost: "", checked: false },
+                { name: "Спорт: −5 кг", deadline: "", cost: "", checked: false }
+            ]},
+            { quarter: "Q3 (июль–сентябрь)", tasks: [
+                { name: "Зубы этап 2 (если накоплено)", deadline: "", cost: "", checked: false },
+                { name: "План покупки Golf 4", deadline: "", cost: "", checked: false }
+            ]},
+            { quarter: "Q4 (октябрь–декабрь)", tasks: [
+                { name: "Отдых во Вьетнаме (накопить)", deadline: "", cost: "", checked: false },
+                { name: "План квартиры: ипотека + выбор в Джале", deadline: "", cost: "", checked: false }
+            ]}
+        ];
+
+        const financeData = [
+            { name: "Рефинансирование", amount: "0", period: "Янв", progress: 0 },
+            { name: "Права", amount: "30k", period: "Янв–мар", progress: 0 },
+            { name: "Медстраховка", amount: "3k", period: "Янв", progress: 0 },
+            { name: "Зубы этап 1", amount: "270k", period: "Янв–дек", progress: 0 },
+            { name: "Зал", amount: "45k", period: "Мар–дек", progress: 0 },
+            { name: "Комплаенс", amount: "20k", period: "Апр", progress: 0 },
+            { name: "Бухучёт", amount: "25k", period: "Май", progress: 0 },
+            { name: "Риск-менеджмент", amount: "25k", period: "Июн", progress: 0 }
+        ];
+
+        // === LOCALSTORAGE ===
+        const STORAGE_KEYS = {
+            timeline: 'hiarlen_timeline',
+            diary: 'hiarlen_diary',
+            checks: 'hiarlen_checks'
+        };
+
+        let timelineData = loadFromStorage(STORAGE_KEYS.timeline) || JSON.parse(JSON.stringify(defaultTimeline));
+        let diaryEntries = loadFromStorage(STORAGE_KEYS.diary) || [];
+        let taskChecks = loadFromStorage(STORAGE_KEYS.checks) || {};
+
+        function saveToStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.warn('Не удалось сохранить в localStorage', e);
+            }
+        }
+
+        function loadFromStorage(key) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            } catch (e) {
+                console.warn('Ошибка чтения localStorage', e);
+                return null;
+            }
+        }
+
+        // === ПРОГРЕСС ===
+        function calculateProgress() {
+            let total = 0;
+            let checked = 0;
+
+            timelineData.forEach(q => {
+                q.tasks.forEach((t, idx) => {
+                    const key = `${q.quarter}_${idx}`;
+                    total++;
+                    if (taskChecks[key]) checked++;
+                });
+            });
+
+            const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+            document.getElementById('globalProgress').style.width = percent + '%';
+            document.getElementById('progressText').textContent = `${percent}% выполнено`;
+        }
+
+        // === ТАЙМЛАЙН ===
+        function renderTimeline() {
+            const container = document.getElementById('timeline');
+            container.innerHTML = '';
+
+            timelineData.forEach((quarter, qIdx) => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+
+                const marker = document.createElement('div');
+                marker.className = 'timeline-marker';
+                marker.onclick = () => toggleQuarter(qIdx);
+
+                const header = document.createElement('div');
+                header.className = 'timeline-header';
+                header.onclick = () => toggleQuarter(qIdx);
+
+                const title = document.createElement('div');
+                title.className = 'timeline-title';
+                title.textContent = quarter.quarter;
+
+                header.appendChild(title);
+                item.appendChild(marker);
+                item.appendChild(header);
+
+                const content = document.createElement('div');
+                content.className = 'timeline-content';
+
+                quarter.tasks.forEach((task, tIdx) => {
+                    const taskKey = `${quarter.quarter}_${tIdx}`;
+                    const taskItem = document.createElement('div');
+                    taskItem.className = 'task-item';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = !!taskChecks[taskKey];
+                    checkbox.onchange = () => {
+                        taskChecks[taskKey] = checkbox.checked;
+                        saveToStorage(STORAGE_KEYS.checks, taskChecks);
+                        calculateProgress();
+                    };
+
+                    const label = document.createElement('label');
+                    label.textContent = task.name;
+                    label.style.cursor = 'pointer';
+                    label.onclick = (e) => {
+                        e.stopPropagation();
+                        openEditModal(qIdx, tIdx);
+                    };
+
+                    taskItem.appendChild(checkbox);
+                    taskItem.appendChild(label);
+                    content.appendChild(taskItem);
+                });
+
+                item.appendChild(content);
+                container.appendChild(item);
+            });
+
+            calculateProgress();
+        }
+
+        function toggleQuarter(idx) {
+            const contents = document.querySelectorAll('.timeline-content');
+            contents[idx].classList.toggle('open');
+        }
+
+        // === РЕДАКТИРОВАНИЕ ===
+        let editQIdx = null, editTIdx = null;
+
+        function openEditModal(qIdx, tIdx) {
+            editQIdx = qIdx;
+            editTIdx = tIdx;
+            const task = timelineData[qIdx].tasks[tIdx];
+
+            document.getElementById('modalTitle').textContent = 'Редактировать цель';
+            document.getElementById('editName').value = task.name;
+            document.getElementById('editDeadline').value = task.deadline || '';
+            document.getElementById('editCost').value = task.cost || '';
+
+            document.getElementById('editModal').classList.add('open');
+        }
+
+        document.getElementById('saveEditBtn').onclick = () => {
+            const name = document.getElementById('editName').value.trim();
+            if (!name) return alert('Название обязательно');
+
+            timelineData[editQIdx].tasks[editTIdx] = {
+                ...timelineData[editQIdx].tasks[editTIdx],
+                name,
+                deadline: document.getElementById('editDeadline').value.trim(),
+                cost: document.getElementById('editCost').value.trim()
+            };
+
+            saveToStorage(STORAGE_KEYS.timeline, timelineData);
+            closeModal('editModal');
+            renderTimeline();
+            renderFinanceTable();
+        };
+
+        document.getElementById('deleteEditBtn').onclick = () => {
+            if (confirm('Удалить задачу?')) {
+                timelineData[editQIdx].tasks.splice(editTIdx, 1);
+                saveToStorage(STORAGE_KEYS.timeline, timelineData);
+                closeModal('editModal');
+                renderTimeline();
+                renderFinanceTable();
+            }
+        };
+
+        document.getElementById('cancelEditBtn').onclick = () => closeModal('editModal');
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        // === ДНЕВНИК ===
+        let diaryFiles = [];
+
+        document.getElementById('addEntryBtn').onclick = () => {
+            document.getElementById('diaryDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('diaryText').value = '';
+            document.getElementById('fileList').innerHTML = '';
+            diaryFiles = [];
+            document.getElementById('diaryModal').classList.add('open');
+        };
+
+        document.getElementById('cancelDiaryBtn').onclick = () => closeModal('diaryModal');
+
+        // Drag & drop
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = handleFiles;
+
+        ['dragover', 'dragenter'].forEach(ev => {
+            dropZone.addEventListener(ev, e => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'dragend', 'drop'].forEach(ev => {
+            dropZone.addEventListener(ev, e => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.ondrop = e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        };
+
+        function handleFiles(files) {
+            if (!files) files = fileInput.files;
+            [...files].forEach(file => {
+                if (file.size > 5 * 1024 * 1024) return alert(`Файл ${file.name} слишком большой (>5МБ)`);
+
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const fileData = {
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: reader.result
+                    };
+                    diaryFiles.push(fileData);
+                    renderFileList();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderFileList() {
+            const list = document.getElementById('fileList');
+            list.innerHTML = '';
+            diaryFiles.forEach((f, i) => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `
+                    ${f.type.startsWith('image/') ? `<img src="${f.data}" onclick="openImage('${f.data}')">` : '<span class="file-icon">📎</span>'}
+                    <span>${f.name} (${formatBytes(f.size)})</span>
+                    <button onclick="diaryFiles.splice(${i},1); renderFileList();" style="margin-left:auto; background:none; color:#f44336; font-size:1.2rem;">×</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            else return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        window.openImage = (src) => {
+            const win = window.open();
+            win.document.write(`<img src="${src}" style="max-width:100%; height:auto;">`);
+        };
+
+        document.getElementById('saveDiaryBtn').onclick = () => {
+            const text = document.getElementById('diaryText').value.trim();
+            if (!text && diaryFiles.length === 0) return alert('Добавьте текст или файлы');
+
+            const entry = {
+                date: document.getElementById('diaryDate').value,
+                text,
+                files: diaryFiles,
+                timestamp: Date.now()
+            };
+
+            diaryEntries.unshift(entry);
+            saveToStorage(STORAGE_KEYS.diary, diaryEntries);
+            closeModal('diaryModal');
+            renderDiary();
+        };
+
+        function renderDiary() {
+            const container = document.getElementById('diaryEntries');
+            container.innerHTML = '';
+
+            if (diaryEntries.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#666; font-style:italic;">Записей пока нет</p>';
+                return;
+            }
+
+            diaryEntries.forEach(entry => {
+                const card = document.createElement('div');
+                card.className = 'diary-entry';
+
+                const date = document.createElement('div');
+                date.className = 'diary-date';
+                date.textContent = formatDate(entry.date);
+
+                const text = document.createElement('div');
+                text.className = 'diary-text';
+                text.textContent = entry.text;
+
+                const filesDiv = document.createElement('div');
+                filesDiv.className = 'diary-files';
+
+                entry.files.forEach(f => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    if (f.type.startsWith('image/')) {
+                        fileItem.innerHTML = `<img src="${f.data}" onclick="openImage('${f.data}')">`;
+                    } else {
+                        fileItem.innerHTML = `
+                            <span class="file-icon">📎</span>
+                            <a href="${f.data}" download="${f.name}">${f.name}</a>
+                        `;
+                    }
+                    filesDiv.appendChild(fileItem);
+                });
+
+                card.appendChild(date);
+                card.appendChild(text);
+                if (entry.files.length > 0) card.appendChild(filesDiv);
+                container.appendChild(card);
+            });
+        }
+
+        function formatDate(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        document.getElementById('clearDiaryBtn').onclick = () => {
+            if (confirm('Очистить весь дневник? Это нельзя отменить.')) {
+                diaryEntries = [];
+                saveToStorage(STORAGE_KEYS.diary, diaryEntries);
+                renderDiary();
+            }
+        };
+
+        // === ФИНАНСЫ ===
+        function renderFinanceTable() {
+            const tbody = document.getElementById('financeTableBody');
+            tbody.innerHTML = '';
+
+            let total = 0;
+            financeData.forEach(item => {
+                const amount = parseInt(item.amount.replace(/[^\d]/g, '')) || 0;
+                total += amount;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.amount}</td>
+                    <td>${item.period}</td>
+                    <td class="progress-cell">
+                        <div class="progress-wrapper">
+                            <div class="progress-fill" style="width: ${item.progress}%"></div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            const totalRow = document.createElement('tr');
+            totalRow.innerHTML = `
+                <td><strong>Итого</strong></td>
+                <td><strong>${total}k</strong></td>
+                <td></td>
+                <td></td>
+            `;
+            tbody.appendChild(totalRow);
+        }
+
+        // === PDF ЭКСПОРТ ===
+        document.getElementById('exportPdfBtn').onclick = () => {
+            const element = document.createElement('div');
+            element.innerHTML = `
+                <h1 style="text-align:center; color:#00C853; margin-bottom:1rem;">HiArlen — Цели на 2026</h1>
+                <div style="margin:2rem 0;">${document.querySelector('#timeline').innerHTML}</div>
+                <div style="margin:2rem 0;">${document.querySelector('#finance table').outerHTML}</div>
+            `;
+            element.style.padding = '2rem';
+            element.style.background = '#121212';
+            element.style.color = '#e0e0e0';
+            element.style.fontFamily = 'Inter, sans-serif';
+
+            html2pdf()
+                .set({ margin: 1, filename: 'HiArlen_2026.pdf', html2canvas: { scale: 2 }, jsPDF: { format: 'a4' } })
+                .from(element)
+                .save();
+        };
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        window.onload = () => {
+            renderTimeline();
+            renderDiary();
+            renderFinanceTable();
+            calculateProgress();
+        };
+
+        // Закрытие модалок по клику вне
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', e => {
+                if (e.target === modal) closeModal(modal.id);
+            });
+        });
+    </script>
+</body>
+</html>
